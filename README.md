@@ -16,7 +16,7 @@ RSVP answers through Gmail — the same setup as the other invitation sites.
 ## Change things
 
 - Guest messages: the "Write Us a Message" section sends a written note or a drawing to the same Gmail inbox (`POST /api/message`).
-- Music: `media/wedding-song.mp3` (starts when the seal is tapped, loops).
+- Music: `media/wedding-song.mp3` (starts when the seal is tapped, loops). While the couple compare songs, opening the site with `?song=2` at the end of the link plays `media/wedding-song-2.mp3` instead.
 - Envelope: `img/envelope.jpg` is the closed envelope, `media/envelope-opening.mp4` is the opening film (it should start on that same picture and end on white).
 - Photos: replace `img/photo1.jpg` (top) and `img/photo2.jpg` (bottom).
 - Date, time, place and map pin: the `CONFIG` block near the top of the script in `index.html`.

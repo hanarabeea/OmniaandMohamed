@@ -386,7 +386,7 @@
   </svg>
 </button>
 
-<audio id="song" src="media/wedding-song.mp3" loop preload="auto"></audio>
+<audio id="song" loop preload="auto"></audio>
 
 <!-- ═════════ Invitation ═════════ -->
 <main>
@@ -567,14 +567,16 @@
     place: 'Villa Beit Ward',
     lat: 29.957333, lng: 31.177757,
     rsvp: '/api/rsvp',                        // both are answered by server/index.mjs, which emails them through Gmail
-    message: '/api/message'
+    message: '/api/message',
+    // the normal link plays song 1; the same link ending in ?song=2 plays song 2 (for comparing the two)
+    songs: { 1: 'media/wedding-song.mp3', 2: 'media/wedding-song-2.mp3' }
   };
   const WEDDING = new Date(CONFIG.start);
   const MAPS_URL = `https://www.google.com/maps?q=${CONFIG.lat},${CONFIG.lng}`;
 
   /* ── Music: the song in media/, started by the tap on the seal and looped ── */
   const music = {
-    el: document.getElementById('song'),
+    el: Object.assign(document.getElementById('song'), { src: CONFIG.songs[new URLSearchParams(location.search).get('song')] || CONFIG.songs[1] }),
     on: true, started: false, level: .8, ramp: null, fades: null,
     // iPhones and iPads ignore volume changes, so the song can only fade where the browser really allows it
     canFade() {
