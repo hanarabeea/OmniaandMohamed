@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Omnia &amp; Mohamed — Engagement</title>
+<meta name="description" content="Omnia &amp; Mohamed are getting engaged — 18 January 2027, Villa Beit Ward.">
+<link rel="preload" as="image" href="img/envelope.jpg" fetchpriority="high">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Pinyon+Script&family=Reenie+Beanie&family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #e7dbd1;
+    --ink: #2a2422;
+    --soft: #6d605a;
+    --line: rgba(42, 36, 34, .26);
+    --serif: "Cormorant Garamond", "Times New Roman", serif;
+    --script: "Pinyon Script", "Snell Roundhand", cursive;
+    --hand: "Reenie Beanie", "Bradley Hand", cursive;
+    --col: min(100vw, 480px);                    /* the invitation keeps phone proportions on any screen */
+    --gut: calc((100vw - var(--col)) / 2);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  html { background: #cdbfb5; }
+  body {
+    background: #cdbfb5;
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 17px;
+    line-height: 1.5;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body.locked { overflow: hidden; height: 100dvh; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+  /* ───────── Envelope: a still picture, then the opening film ───────── */
+  #intro {
+    position: fixed; top: 0; bottom: 0; left: var(--gut); width: var(--col); z-index: 50;
+    background: #e4dbd0; overflow: hidden;
+  }
+  #intro img, #intro video {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+    pointer-events: none; user-select: none; -webkit-user-select: none;
+  }
+  #intro video { opacity: 0; transition: opacity .16s linear; background: transparent; }
+  #intro.playing video { opacity: 1; }
+  .seal-hit {
+    position: absolute; border-radius: 50%; transform: translate(-50%, -50%);
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .seal-hit:focus-visible { outline: 2px solid rgba(255, 255, 255, .95); outline-offset: 4px; }
+  .hint {
+    position: absolute; left: 0; right: 0; bottom: max(7.5vh, 44px);
+    text-align: center;
+    font-size: 13.5px; letter-spacing: .3em; text-transform: uppercase;
+    font-weight: 600;
+    color: #33291f;
+    text-shadow: 0 1px 0 rgba(255, 252, 248, .7), 0 0 14px rgba(240, 232, 222, .9);
+    transition: opacity .5s;
+    pointer-events: none;
+  }
+  #intro.opening .hint { opacity: 0; }
+  #flash {
+    position: fixed; top: 0; bottom: 0; left: var(--gut); width: var(--col); z-index: 60;
+    background: #fff; opacity: 0; pointer-events: none;
+    transition: opacity .55s ease;
+  }
+  #flash.on { opacity: 1; }
+  #flash.out { transition-duration: 1.1s; }
+
+  /* ───────── Fixed chrome ───────── */
+  .lang {
+    position: fixed; top: 16px; right: calc(var(--gut) + 16px); z-index: 20;
+    opacity: 0; transition: opacity .9s .2s;
+  }
+  .lang-btn {
+    display: flex; align-items: center; gap: 8px;
+    height: 31px; padding: 0 12px;
+    border: 1px solid rgba(42, 36, 34, .13);
+    border-radius: 999px;
+    background: rgba(240, 231, 224, .7);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font-size: 10px; letter-spacing: .3em; color: var(--soft);
+  }
+  svg.flag { width: 16px; height: 11px; border-radius: 2px; flex: none; display: block; }
+  .lang-btn .chev { width: 8px; height: 8px; transition: transform .25s; }
+  .lang.open .chev { transform: rotate(180deg); }
+  .lang-menu {
+    position: absolute; right: 0; top: calc(100% + 6px);
+    min-width: 100%;
+    background: rgba(244, 236, 230, .97);
+    border: 1px solid rgba(42, 36, 34, .13);
+    border-radius: 12px; overflow: hidden;
+    opacity: 0; transform: translateY(-4px); pointer-events: none;
+    transition: opacity .2s, transform .2s;
+  }
+  .lang.open .lang-menu { opacity: 1; transform: none; pointer-events: auto; }
+  .lang-menu button {
+    display: flex; align-items: center; gap: 8px; width: 100%;
+    padding: 9px 12px; font-size: 10px; letter-spacing: .3em; color: var(--soft);
+  }
+  .lang-menu button:hover, .lang-menu button[aria-checked="true"] { background: rgba(42, 36, 34, .07); }
+
+  .sound {
+    position: fixed; right: calc(var(--gut) + 18px); bottom: 22px; z-index: 20;
+    width: 50px; height: 50px; border-radius: 50%;
+    background: #2b2826; color: #f6eee8;
+    display: grid; place-items: center;
+    box-shadow: 0 4px 12px rgba(40, 25, 20, .28);
+    opacity: 0; transition: opacity .9s .2s, transform .2s;
+  }
+  .sound:hover { transform: scale(1.06); }
+  .sound svg { width: 21px; height: 21px; }
+  .sound .waves { transition: opacity .2s; }
+  .sound.muted .waves { opacity: 0; }
+  .sound .slash { opacity: 0; }
+  .sound.muted .slash { opacity: 1; }
+  body.ready .lang, body.ready .sound { opacity: 1; }
+
+  /* ───────── Page ───────── */
+  main { width: var(--col); min-height: 100dvh; margin: 0 auto; padding: 0 22px 130px; text-align: center; background: var(--bg); box-shadow: 0 0 80px rgba(70, 45, 35, .14); }
+  section { padding-top: 132px; }
+
+  .caps {
+    font-size: 10.5px; letter-spacing: .32em; text-transform: uppercase;
+    color: var(--soft); line-height: 1.75;
+  }
+  .caps-lg { font-size: 17.5px; letter-spacing: .34em; text-transform: uppercase; color: var(--ink); margin-right: -.34em; }
+  .script { font-family: var(--script); font-weight: 400; line-height: 1.12; color: #1d1817; }
+  h1.script { font-size: calc(var(--col) * .151); margin-top: 20px; white-space: nowrap; line-height: 1; }
+  h1 .amp { font-size: .6em; margin: 0 .1em; }
+  h2.script { font-size: calc(var(--col) * .118); }
+  h2.script.two { font-size: calc(var(--col) * .13); line-height: 1.1; }
+  h3.script { font-size: calc(var(--col) * 0.122); }
+  .sub { font-style: italic; font-weight: 400; color: var(--soft); font-size: 16px; margin-top: 8px; }
+  .rule { width: 46px; height: 1px; background: var(--line); margin: 20px auto 0; }
+
+  /* scroll reveal */
+  .rv {
+    opacity: 0; transform: translateY(24px); filter: blur(7px);
+    transition: opacity 1.1s ease, transform 1.1s cubic-bezier(.2, .7, .2, 1), filter 1.1s ease;
+    transition-delay: var(--d, 0s);
+  }
+  .rv.in { opacity: 1; transform: none; filter: none; }
+
+  /* hero */
+  .hero { padding-top: 76px; }
+  .hero .seq { opacity: 0; transform: translateY(8px); transition: opacity 1.1s ease, transform 1.1s ease; }
+  body.ready .hero .seq { opacity: 1; transform: none; }
+  body.ready .hero .s1 { transition-delay: .15s; }
+  body.ready .hero .s2 { transition-delay: .55s; }
+  body.ready .hero .s3 { transition-delay: .9s; }
+  body.ready:not(.printed) .hero .s4 { opacity: 0; transform: translateY(8px); }
+
+  /* photo-booth printer */
+  .printer { position: relative; margin: 26px auto 0; width: calc(var(--col) * 0.775); }
+  .slot {
+    position: relative; height: 20px; border-radius: 999px;
+    background: linear-gradient(180deg, #f3d6ca 0%, #d2a394 28%, #b88777 52%, #ecc9bd 78%, #c59685 100%);
+    box-shadow: 0 1px 2px rgba(80, 45, 35, .32), 0 3px 6px rgba(80, 45, 35, .12);
+  }
+  .slot::before {
+    content: ""; position: absolute; inset: 1.6px; border-radius: inherit;
+    background: linear-gradient(180deg, #c9afa3 0%, #dcc9be 55%, #e6d6cc 100%);
+    box-shadow: inset 0 2px 3px rgba(70, 40, 30, .45), inset 0 -1px 1px rgba(255, 255, 255, .5);
+  }
+  .slot::after {
+    content: ""; position: absolute; left: 10px; right: 10px; top: 8.500px; height: 2.600px;
+    border-radius: 999px;
+    background: #17110f;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .35);
+  }
+  .feed {
+    position: relative; z-index: 2;
+    width: calc(73% + 24px); margin: -9.500px auto 0;
+    padding: 0 12px 22px;
+    overflow: hidden;
+  }
+  .feed::before { /* dark lip of the slit over the paper */
+    content: ""; position: absolute; left: 12px; right: 12px; top: 0; height: 5px; z-index: 3;
+    background: linear-gradient(180deg, rgba(20, 12, 10, .4), transparent);
+    pointer-events: none;
+  }
+  .strip {
+    position: relative;
+    background: #fffdfb;
+    padding: 5% 5% 0;
+    box-shadow: 0 1px 2px rgba(70, 45, 35, .18), 3px 8px 14px rgba(70, 45, 35, .2);
+    transform: translateY(-101%);
+    will-change: transform;
+  }
+  .photo { position: relative; width: 100%; aspect-ratio: 7 / 5; overflow: hidden; background: linear-gradient(160deg, #dccbc0, #c8b3a6); }
+  .photo + .photo { margin-top: 4.5%; }
+  .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .strip .date { font-family: var(--hand); font-size: calc(var(--col) * 0.076); letter-spacing: .08em; color: #3d3533; padding: 8px 0 9px; line-height: 1.15; }
+  .where { margin-top: 10px; color: var(--ink); letter-spacing: .3em; font-size: 12px; line-height: 2; margin-right: -.3em; }
+
+  /* countdown */
+  .count { display: flex; justify-content: center; align-items: flex-start; margin-top: 44px; }
+  .unit { width: 64px; }
+  .unit b { display: block; font-weight: 300; font-size: 42px; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+  .unit span { display: block; margin-top: 14px; font-size: 8px; letter-spacing: .3em; margin-right: -.3em; text-transform: uppercase; color: var(--soft); }
+  .colon { font-size: 22px; font-weight: 300; color: var(--soft); line-height: 40px; width: 8px; }
+
+  /* venue */
+  /* the map: drawn in the invitation's own colours inside an arched frame */
+  .map-frame {
+    position: relative; margin: 30px auto 0; width: min(100%, 318px); aspect-ratio: 4 / 5;
+    padding: 7px; border: 1px solid rgba(176, 127, 111, .55); border-radius: 999px 999px 18px 18px;
+    cursor: pointer; direction: ltr;
+  }
+  .map-frame::after {   /* second hairline, like a printed border */
+    content: ""; position: absolute; inset: 3px; border: 1px solid rgba(176, 127, 111, .22); border-radius: inherit; pointer-events: none;
+  }
+  .map {
+    position: relative; width: 100%; height: 100%; overflow: hidden; isolation: isolate;
+    border-radius: 999px 999px 12px 12px;
+    background: #f6efe7;
+  }
+  .map iframe { width: 100%; height: 100%; border: 0; display: block; filter: grayscale(1) sepia(.25) contrast(.9) brightness(1.04); mix-blend-mode: multiply; }
+  .map .maplibregl-canvas { outline: none; }
+  .map::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 22px rgba(120, 85, 70, .16); pointer-events: none; z-index: 3; }
+  .pin { display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+  .pin-tag {
+    padding: 6px 12px 5px; border-radius: 999px; background: #fffdfb; white-space: nowrap;
+    font: 500 9px/1 "Cormorant Garamond", serif; letter-spacing: .26em; text-transform: uppercase; color: var(--ink);
+    box-shadow: 0 3px 10px rgba(70, 45, 35, .18);
+  }
+  .pin-drop { position: relative; width: 28px; height: 38px; }
+  .pin-drop svg { position: relative; display: block; filter: drop-shadow(0 4px 4px rgba(70, 40, 30, .32)); }
+  .pin-drop::before {   /* soft pulse on the ground under the pin */
+    content: ""; position: absolute; left: 50%; bottom: -7px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
+    background: rgba(176, 127, 111, .5); animation: pulse 2.4s ease-out infinite;
+  }
+  @keyframes pulse { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(3.4); opacity: 0; } }
+  .map-credit { margin-top: 10px; font-size: 8.5px; letter-spacing: .06em; color: var(--soft); opacity: .7; }
+  .map-credit a { color: inherit; text-decoration: none; }
+  .btns { display: grid; gap: 10px; margin: 22px auto 0; width: min(100%, 232px); }
+  .btn {
+    display: block; padding: 14px 8px; border: 1px solid rgba(42, 36, 34, .5);
+    font-size: 9px; letter-spacing: .34em; text-transform: uppercase; color: var(--soft);
+    text-decoration: none; transition: background .3s, color .3s; width: 100%;
+  }
+  .btn:hover { background: var(--ink); color: var(--bg); }
+  .cal-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cal-menu[hidden] { display: none; }
+  .cal-menu .btn { padding: 12px 4px; font-size: 8px; letter-spacing: .2em; }
+
+  /* the day */
+  .item { margin-top: 42px; }
+  .time { font-size: 34px; font-weight: 300; line-height: 1.1; font-variant-numeric: lining-nums; }
+  .item .caps { margin-top: 10px; color: var(--ink); font-size: 11.5px; margin-right: -.32em; }
+  .item p.desc { margin-top: 7px; font-style: italic; color: var(--soft); font-size: 16.5px; line-height: 1.55; }
+
+  /* questions & answers */
+  .faq { margin-top: 40px; text-align: start; }
+  .q { border-bottom: 1px solid rgba(42, 36, 34, .1); }
+  .q > button {
+    width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    padding: 24px 2px; text-align: start; font-size: 18.5px; line-height: 1.3;
+  }
+  .q > button svg { width: 8px; height: 8px; flex: none; color: var(--soft); opacity: .7; transition: transform .35s; }
+  .q.open > button svg { transform: rotate(180deg); }
+  .q.open > button { padding-bottom: 14px; }
+  .a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s ease; }
+  .q.open .a { grid-template-rows: 1fr; }
+  .a > div { overflow: hidden; }
+  .a p { padding: 0 2px 22px; font-style: italic; color: var(--soft); font-size: 16px; line-height: 1.55; }
+
+  /* RSVP */
+  .card { margin: 44px -4px 0; background: #fffdfb; padding: 34px 24px 28px; text-align: start; }
+  .field { margin-bottom: 30px; }
+  .field > label:not(.radio), .field legend { display: block; font-size: 8.500px; letter-spacing: .3em; text-transform: uppercase; color: var(--soft); margin-bottom: 8px; }
+  fieldset { border: 0; }
+  .field input[type=text], .field input[type=email], .field input[type=number], .field textarea {
+    width: 100%; border: 0; border-bottom: 1px solid rgba(42, 36, 34, .16); background: transparent;
+    font: 400 17px var(--serif); color: var(--ink); padding: 6px 0 10px; border-radius: 0; outline: none; resize: none;
+    transition: border-color .25s;
+  }
+  .field input:focus, .field textarea:focus { border-color: var(--ink); }
+  ::placeholder { color: #c3b8b2; opacity: 1; }
+  .radio { display: flex; align-items: center; gap: 12px; padding: 6px 0; cursor: pointer; font-size: 15.5px; font-style: italic; color: var(--ink); }
+  .radio input { appearance: none; -webkit-appearance: none; width: 15px; height: 15px; border: 1px solid var(--ink); border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .radio input::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); transform: scale(0); transition: transform .2s; }
+  .radio input:checked::after { transform: scale(1); }
+  .radio input:focus-visible { outline: 2px solid var(--soft); outline-offset: 2px; }
+  .submit { width: 100%; padding: 17px; background: #2b2826; color: #f6eee8; font-size: 9.500px; letter-spacing: .34em; text-transform: uppercase; transition: background .3s; }
+  .submit:hover { background: #000; }
+  .thanks { text-align: center; padding: 26px 0; }
+  .thanks .script { font-size: 46px; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .form-status { margin-top: 14px; text-align: center; font-style: italic; font-size: 15px; color: #8a3a2e; min-height: 1px; }
+  .submit:disabled { opacity: .6; cursor: default; }
+  html[lang=ar] .q > button { font-size: 18px; }
+  html[lang=ar] .a p { font-size: 16.5px; }
+  footer { margin-top: 110px; }
+  footer .script { font-size: 42px; }
+
+  /* ───────── Arabic (right-to-left) ───────── */
+  .latin { font-family: "Pinyon Script", "Snell Roundhand", cursive !important; direction: ltr; unicode-bidi: isolate; }
+  .ltr { direction: ltr; unicode-bidi: isolate; }
+  html[lang=ar] { --serif: "Amiri", "Cormorant Garamond", serif; --script: "Aref Ruqaa", "Amiri", serif; }
+  html[lang=ar] body { font-size: 16.5px; line-height: 1.75; }
+  html[lang=ar] :is(.caps, .caps-lg, .btn, .submit, .hint, .unit span, .field > label:not(.radio), .field legend, .lang-btn, .lang-menu button) { letter-spacing: 0; margin-right: 0; }
+  html[lang=ar] .caps { font-size: 14.5px; line-height: 1.8; }
+  html[lang=ar] .hint { font-size: 18px; font-weight: 700; }
+  html[lang=ar] .caps-lg { font-size: 22px; }
+  html[lang=ar] .item .caps { font-size: 15.5px; margin-top: 6px; }
+  html[lang=ar] .unit span { font-size: 12px; margin-top: 10px; }
+  html[lang=ar] :is(.btn, .submit) { font-size: 14px; padding-block: 10px; }
+  html[lang=ar] .cal-menu .btn { font-size: 12.5px; }
+  html[lang=ar] :is(.field > label:not(.radio), .field legend) { font-size: 13px; margin-bottom: 4px; }
+  html[lang=ar] :is(.sub, .item p.desc, .a p) { font-style: normal; }
+  html[lang=ar] .script:not(.latin) { font-size: calc(var(--col) * .105); line-height: 1.5; }
+  html[lang=ar] h2.script.two:not(.latin) { line-height: 1.35; }
+  html[lang=ar] .time { font-size: 30px; }
+  html[lang=ar] .ltr { font-family: "Cormorant Garamond", "Times New Roman", serif; }
+  html[lang=ar] .caps.ltr { letter-spacing: .3em; font-size: 12px; line-height: 2; margin-right: -.3em; }
+  html[lang=ar] .unit span { font-family: "Amiri", serif; }
+  .ar-badge { width: 16px; height: 11px; border-radius: 2px; background: #2b2826; color: #f6eee8; display: grid; place-items: center; font: 700 9px/1 "Amiri", serif; flex: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rv, .hero .seq { transition-duration: .01s !important; transition-delay: 0s !important; }
+    .seal { animation: none; }
+  }
+</style>
+</head>
+<body class="locked">
+
+<!-- ═════════ Envelope ═════════ -->
+<div id="intro">
+  <img src="img/envelope.jpg" alt="" fetchpriority="high" decoding="sync" draggable="false">
+  <video id="envVideo" data-src="media/envelope-opening.mp4" muted playsinline webkit-playsinline preload="auto"
+         disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video>
+  <button class="seal-hit" id="seal" aria-label="Open the invitation"></button>
+  <p class="hint" data-i18n="hint">Tap the seal to open</p>
+</div>
+<div id="flash"></div>
+
+<!-- ═════════ Fixed controls ═════════ -->
+<div class="lang" id="lang">
+  <button class="lang-btn" id="langBtn" aria-haspopup="true" aria-expanded="false" aria-label="Language">
+    <span id="langFlag"></span><span id="langCode">EN</span>
+    <svg class="chev" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.500 3.500 5 7l3.500-3.500"/></svg>
+  </button>
+  <div class="lang-menu" role="menu">
+    <button role="menuitemradio" data-lang="en" aria-checked="true"></button>
+    <button role="menuitemradio" data-lang="ar" aria-checked="false"></button>
+  </div>
+</div>
+<button class="sound" id="sound" aria-label="Toggle music" aria-pressed="true">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500H4Z"/>
+    <g class="waves"><path d="M15.500 9.500a3.500 3.500 0 0 1 0 5"/><path d="M18 7a7 7 0 0 1 0 10"/></g>
+    <path class="slash" d="M16 9.500l5 5M21 9.500l-5 5"/>
+  </svg>
+</button>
+
+<!-- ═════════ Invitation ═════════ -->
+<main>
+  <section class="hero">
+    <p class="caps seq s1" data-i18n="invite">We joyfully invite<br>you to our engagement</p>
+    <h1 class="script latin seq s2" id="names">Omnia <span class="amp">&amp;</span> Mohamed</h1>
+    <div class="printer seq s3">
+      <div class="slot"></div>
+      <div class="feed">
+        <div class="strip" id="strip">
+          <div class="photo"><img src="img/photo1.jpg" alt="" style="object-position:50% 15%"></div>
+          <div class="photo"><img src="img/photo2.jpg" alt="" style="object-position:50% 43%"></div>
+          <p class="date">18/01/2027</p>
+        </div>
+      </div>
+    </div>
+    <p class="caps where ltr seq s4">Villa Beit Ward</p>
+  </section>
+
+  <section>
+    <h2 class="script rv" data-i18n="countdown">Countdown</h2>
+    <p class="sub rv" style="--d:.15s" data-i18n="countdownSub">To the most special day of our lives</p>
+    <div class="rule rv" style="--d:.25s"></div>
+    <div class="count ltr">
+      <div class="unit rv" style="--d:.35s"><b id="cd">00</b><span data-i18n="days">Days</span></div>
+      <div class="colon rv" style="--d:.65s">:</div>
+      <div class="unit rv" style="--d:.75s"><b id="ch">00</b><span data-i18n="hours">Hours</span></div>
+      <div class="colon rv" style="--d:1.05s">:</div>
+      <div class="unit rv" style="--d:1.15s"><b id="cm">00</b><span data-i18n="minutes">Minutes</span></div>
+      <div class="colon rv" style="--d:1.45s">:</div>
+      <div class="unit rv" style="--d:1.55s"><b id="cs">00</b><span data-i18n="seconds">Seconds</span></div>
+    </div>
+  </section>
+
+  <section style="padding-top:150px">
+    <p class="caps-lg rv" data-i18n="venue">The Venue</p>
+    <div class="rule rv" style="--d:.1s"></div>
+    <h3 class="script latin rv" style="margin-top:40px">Villa Beit Ward</h3>
+    <div class="map-frame rv" id="mapFrame" role="link" tabindex="0" aria-label="Open Villa Beit Ward in Google Maps">
+      <div class="map" id="map"></div>
+    </div>
+    <p class="map-credit rv" id="mapCredit" hidden><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> &middot; Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
+    <div class="btns">
+      <a class="btn rv" id="directions" target="_blank" rel="noopener" data-i18n="directions" href="#">Get directions</a>
+      <button class="btn rv" style="--d:.12s" id="calBtn" aria-expanded="false" aria-controls="calMenu" data-i18n="calendar">Add to calendar</button>
+      <div class="cal-menu" id="calMenu" hidden>
+        <a class="btn" id="calGoogle" target="_blank" rel="noopener" data-i18n="calGoogle" href="#">Google Calendar</a>
+        <a class="btn" id="calApple" data-i18n="calApple" href="media/omnia-mohamed-engagement.ics">Apple / Outlook</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="script rv" data-i18n="dayTitle">Engagement Day</h2>
+    <p class="sub rv" style="--d:.15s" data-i18n="dayDate">Monday, January 18, 2027</p>
+    <div class="rule rv" style="--d:.25s"></div>
+    <div class="item rv">
+      <p class="time" data-i18n="tm1">7:00 PM – 11:00 PM</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="script two rv" data-i18n="qa">Questions<br><span style="font-size:.62em;margin-right:.2em">&amp;</span>Answers</h2>
+    <p class="sub rv" style="--d:.15s" data-i18n="qaSub">Good to Know</p>
+    <div class="rule rv" style="--d:.25s"></div>
+    <div class="faq">
+      <div class="q open rv">
+        <button aria-expanded="true"><span data-i18n="q1">What is the dress code?</span><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 3.5 5 7l3.5-3.5"/></svg></button>
+        <div class="a"><div><p data-i18n="a1">Kindly avoid wearing beige or white.</p></div></div>
+      </div>
+      <div class="q rv">
+        <button aria-expanded="false"><span data-i18n="q2">When does it start?</span><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 3.5 5 7l3.5-3.5"/></svg></button>
+        <div class="a"><div><p data-i18n="a2">Monday, January 18, 2027, from 7:00 PM to 11:00 PM.</p></div></div>
+      </div>
+      <div class="q rv">
+        <button aria-expanded="false"><span data-i18n="q3">Where is it, and how do I get there?</span><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 3.5 5 7l3.5-3.5"/></svg></button>
+        <div class="a"><div><p data-i18n="a3">At Villa Beit Ward. Tap “Get directions” under the map and the location opens in Google Maps.</p></div></div>
+      </div>
+      <div class="q rv">
+        <button aria-expanded="false"><span data-i18n="q4">How do I confirm that I am coming?</span><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 3.5 5 7l3.5-3.5"/></svg></button>
+        <div class="a"><div><p data-i18n="a4">Fill in the form below and send your reply. It reaches us straight away.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="script two rv" data-i18n="confirm">Confirm<br>your presence</h2>
+    <div class="rule rv" style="--d:.2s"></div>
+    <div class="card rv">
+      <form id="rsvp" novalidate>
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="field">
+          <label for="fName" data-i18n="fName">Full name</label>
+          <input id="fName" name="name" type="text" required autocomplete="name" placeholder="Your name" data-i18n-ph="phName">
+        </div>
+        <div class="field">
+          <label for="fEmail" data-i18n="fEmail">Email</label>
+          <input id="fEmail" name="email" type="email" autocomplete="email" placeholder="your.email@example.com">
+        </div>
+        <fieldset class="field">
+          <legend data-i18n="fAttend">Will you be attending?</legend>
+          <label class="radio"><input type="radio" name="attending" value="Yes" checked><span data-i18n="yes">Joyfully Accept</span></label>
+          <label class="radio"><input type="radio" name="attending" value="No"><span data-i18n="no">Regretfully Decline</span></label>
+        </fieldset>
+        <div id="attendBlock">
+          <div class="field">
+            <label for="fGuests" data-i18n="fGuests">Number of guests</label>
+            <input id="fGuests" name="guests" type="number" min="1" max="10" value="1" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="fDiet" data-i18n="fDiet">Dietary restrictions</label>
+            <input id="fDiet" name="dietary" type="text" placeholder="e.g. vegetarian, vegan, allergies" data-i18n-ph="phDiet">
+          </div>
+        </div>
+        <div class="field">
+          <label for="fMsg" data-i18n="fMsg">Message (optional)</label>
+          <textarea id="fMsg" name="message" rows="3" placeholder="Share a message or a note" data-i18n-ph="phMsg"></textarea>
+        </div>
+        <button class="submit" type="submit" id="sendBtn" data-i18n="send">Send reply</button>
+        <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+      </form>
+      <div class="thanks" id="thanks" hidden tabindex="-1">
+        <p class="script" data-i18n="thanks">Thank you</p>
+        <p class="sub" id="thanksBody"></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="rv">
+    <p class="script latin">Omnia <span style="font-size:.6em">&amp;</span> Mohamed</p>
+    <p class="caps ltr" style="margin-top:6px">18 · 01 · 2027</p>
+  </footer>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  /* ─────────── Settings you can change ─────────── */
+  const CONFIG = {
+    start: '2027-01-18T19:00:00+02:00',       // 7:00 PM, Cairo time
+    end: '2027-01-18T23:00:00+02:00',         // 11:00 PM
+    place: 'Villa Beit Ward',
+    lat: 29.957333, lng: 31.177757,
+    rsvp: '/api/rsvp'                         // answered by server/index.mjs, which emails it through Gmail
+  };
+  const WEDDING = new Date(CONFIG.start);
+  const MAPS_URL = `https://www.google.com/maps?q=${CONFIG.lat},${CONFIG.lng}`;
+
+  /* ── Music: a soft generated music-box loop (no audio file needed) ── */
+  const music = {
+    ctx: null, gain: null, timer: null, on: true, step: 0, next: 0,
+    chords: [[60, 64, 67, 72, 76], [57, 60, 64, 69, 72], [53, 57, 60, 65, 69], [55, 59, 62, 67, 71]],
+    pattern: [0, 2, 3, 4, 3, 2, 1, 2],
+    start() {
+      if (this.ctx) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      this.gain = this.ctx.createGain();
+      this.gain.gain.value = this.on ? .5 : 0;
+      const delay = this.ctx.createDelay(); delay.delayTime.value = .42;
+      const fb = this.ctx.createGain(); fb.gain.value = .32;
+      delay.connect(fb).connect(delay);
+      this.gain.connect(this.ctx.destination);
+      this.gain.connect(delay); delay.connect(this.ctx.destination);
+      this.next = this.ctx.currentTime + .1;
+      this.timer = setInterval(() => this.schedule(), 100);
+    },
+    note(midi, t, vol) {
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = 'sine'; o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol, t + .02);
+      g.gain.exponentialRampToValueAtTime(.0008, t + 2.2);
+      o.connect(g).connect(this.gain); o.start(t); o.stop(t + 2.3);
+    },
+    schedule() {
+      while (this.next < this.ctx.currentTime + .4) {
+        const chord = this.chords[Math.floor(this.step / 8) % 4], i = this.step % 8;
+        this.note(chord[this.pattern[i]] + 12, this.next, .11);
+        if (i === 0) this.note(chord[0] - 12, this.next, .16);
+        this.next += .46; this.step++;
+      }
+    },
+    toggle() {
+      this.on = !this.on; this.start();
+      if (this.ctx) { this.ctx.resume(); this.gain.gain.linearRampToValueAtTime(this.on ? .5 : 0, this.ctx.currentTime + .3); }
+      return this.on;
+    }
+  };
+  $('#sound').addEventListener('click', e => {
+    const on = music.toggle();
+    e.currentTarget.classList.toggle('muted', !on);
+    e.currentTarget.setAttribute('aria-pressed', on);
+  });
+
+  /* ── Envelope: the still picture, then the opening film on tap ── */
+  const intro = $('#intro'), flash = $('#flash'), film = $('#envVideo'), seal = $('#seal');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // The picture is cropped to fill any screen, so work out where the seal lands and keep the tap target on it.
+  const ENV = { w: 1080, h: 1920, sealX: .516, sealY: .527, sealSize: .34 };
+  function placeSeal() {
+    if (!intro.isConnected) return;
+    const W = intro.clientWidth, H = intro.clientHeight, k = Math.max(W / ENV.w, H / ENV.h), w = ENV.w * k, h = ENV.h * k;
+    seal.style.left = (W - w) / 2 + ENV.sealX * w + 'px';
+    seal.style.top = (H - h) / 2 + ENV.sealY * h + 'px';
+    seal.style.width = seal.style.height = ENV.sealSize * w + 'px';
+  }
+  placeSeal(); window.addEventListener('resize', placeSeal);
+  if (window.ResizeObserver) new ResizeObserver(placeSeal).observe(intro);
+
+  // Download the whole film before it is needed, so it plays from memory without a single stall.
+  let filmReady = false;
+  const filmLoading = fetch(film.dataset.src)
+    .then(r => { if (!r.ok) throw new Error('film'); return r.blob(); })
+    .then(b => { film.src = URL.createObjectURL(b); film.load(); filmReady = true; })
+    .catch(() => {});
+
+  function showPage(fadeToWhite) {
+    if (!intro.isConnected || intro.dataset.done) return; intro.dataset.done = '1';
+    const swap = () => {
+      intro.remove();
+      window.scrollTo(0, 0);
+      document.body.classList.remove('locked');
+      document.body.classList.add('ready');
+      flash.classList.add('out'); flash.classList.remove('on');
+      observe();
+      printStrip();
+    };
+    if (fadeToWhite) { flash.classList.add('on'); setTimeout(swap, 620); return; }
+    // the film has already faded to white: cover it with white at once, then melt into the invitation
+    flash.style.transition = 'none'; flash.classList.add('on'); void flash.offsetWidth; flash.style.transition = '';
+    requestAnimationFrame(swap);
+  }
+  function playFilm() {
+    let started = false;
+    const noStart = setTimeout(() => { if (!started) showPage(true); }, 1600);
+    film.addEventListener('playing', () => {
+      started = true; clearTimeout(noStart);
+      const show = () => intro.classList.add('playing');
+      if (film.requestVideoFrameCallback) film.requestVideoFrameCallback(show); else show();
+      setTimeout(() => showPage(false), ((film.duration || 2.75) - film.currentTime) * 1000 + 700);   // safety net
+    }, { once: true });
+    film.addEventListener('ended', () => showPage(false), { once: true });
+    film.addEventListener('error', () => showPage(true), { once: true });
+    film.currentTime = 0;
+    const p = film.play();
+    if (p && p.catch) p.catch(() => { clearTimeout(noStart); showPage(true); });
+  }
+  let opened = false;
+  function openEnvelope() {
+    if (opened) return; opened = true;
+    music.start();
+    intro.classList.add('opening');
+    if (reduce) return showPage(true);
+    if (filmReady) return playFilm();
+    // tapped before the film finished downloading: give it a moment, otherwise just fade
+    let waited = false;
+    const giveUp = setTimeout(() => { waited = true; showPage(true); }, 2500);
+    filmLoading.then(() => { if (waited) return; clearTimeout(giveUp); filmReady ? playFilm() : showPage(true); });
+  }
+  seal.addEventListener('click', openEnvelope);
+
+  /* ── Photo booth: the strip is pushed out in short feeds with a rest between each ── */
+  function printStrip() {
+    const strip = $('#strip');
+    const done = () => { strip.style.transform = 'none'; document.body.classList.add('printed'); };
+    if (reduce || !strip.animate) return done();
+    const PUSHES = 8, MOVE = .62;             // 8 feeds; 62 % of each beat moving, the rest paused
+    const frames = [];
+    const pos = i => `translateY(${-101 * (1 - i / PUSHES)}%)`;
+    for (let i = 0; i < PUSHES; i++) {
+      const last = i === PUSHES - 1;
+      frames.push({ transform: pos(i), offset: i / PUSHES, easing: last ? 'cubic-bezier(.3,.1,.3,1)' : 'cubic-bezier(.45,0,.4,1)' });
+      frames.push({ transform: pos(i + 1), offset: (i + (last ? 1 : MOVE)) / PUSHES, easing: 'linear' });
+    }
+    const anim = strip.animate(frames, { duration: 3350, delay: 1600, fill: 'forwards' });
+    setTimeout(() => document.body.classList.add('printed'), 1600 + 2550);
+    anim.onfinish = done;
+  }
+
+  /* ── Script headings always fit the page width ── */
+  function fitNames() {
+    const max = $('main').clientWidth - 60, r = document.createRange();
+    $$('main .script').forEach(h => {
+      h.style.fontSize = '';
+      r.selectNodeContents(h);
+      const w = r.getBoundingClientRect().width;
+      if (w > max) h.style.fontSize = parseFloat(getComputedStyle(h).fontSize) * max / w + 'px';
+    });
+  }
+  fitNames(); window.addEventListener('resize', fitNames);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNames);
+
+  /* ── Map: real streets, redrawn in the invitation's colours ── */
+  (function initMap() {
+    const el = $('#map'), frame = $('#mapFrame');
+    const openMaps = () => window.open(MAPS_URL, '_blank', 'noopener');
+    frame.addEventListener('click', openMaps);
+    frame.addEventListener('keydown', e => { if (e.key === 'Enter') openMaps(); });
+    $('#directions').href = `https://www.google.com/maps/dir/?api=1&destination=${CONFIG.lat},${CONFIG.lng}`;
+    let failed = false;
+    const fallback = () => {   // if the map cannot be drawn, show Google's map in matching tones
+      if (failed) return; failed = true;
+      el.innerHTML = `<iframe title="Map" loading="lazy" referrerpolicy="no-referrer" src="${MAPS_URL}&z=15&output=embed"></iframe>`;
+    };
+    // Draw the open street data ourselves, in soft colours that sit well on the invitation: no labels, no clutter.
+    const restyle = st => {
+      const S = 'openmaptiles';
+      const cls = (...c) => ['match', ['get', 'class'], c, true, false];
+      const lines = (...c) => ['all', ['==', ['geometry-type'], 'LineString'], cls(...c)];
+      const w = (a, b, c) => ['interpolate', ['exponential', 1.6], ['zoom'], 12, a, 15, b, 18, c];
+      const fill = (id, layer, color, filter, extra) => ({ id, type: 'fill', source: S, 'source-layer': layer, ...(filter ? { filter } : {}), paint: { 'fill-color': color, ...extra } });
+      const line = (id, color, width, filter, extra) => ({ id, type: 'line', source: S, 'source-layer': 'transportation', filter, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': color, 'line-width': width, ...extra } });
+      const MINOR = ['minor', 'service'], MAJOR = ['tertiary', 'secondary', 'primary', 'trunk'];
+      return {
+        version: 8,
+        sources: { [S]: st.sources[S] },
+        layers: [
+          { id: 'land', type: 'background', paint: { 'background-color': '#f6efe7' } },
+          fill('homes', 'landuse', '#f2e7dc', cls('residential', 'suburb', 'neighbourhood', 'commercial', 'retail')),
+          fill('fields', 'landcover', '#e3ebcd', cls('farmland')),
+          fill('sand', 'landcover', '#f1e5c8', cls('sand')),
+          fill('grass', 'landcover', '#d2e4bd', cls('grass', 'wetland')),
+          fill('woods', 'landcover', '#c1d9ae', cls('wood')),
+          fill('parks', 'park', '#cfe3ba'),
+          fill('greens', 'landuse', '#d2e4bd', cls('cemetery', 'pitch', 'stadium', 'playground', 'garden')),
+          fill('water', 'water', '#b1d4e0'),
+          { id: 'streams', type: 'line', source: S, 'source-layer': 'waterway', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#b1d4e0', 'line-width': w(1, 3, 8) } },
+          fill('buildings', 'building', '#ecd8ca', null, { 'fill-outline-color': '#dcc1b1' }),
+          line('paths', '#cfb3a3', 1.1, lines('path', 'track'), { 'line-dasharray': [2, 2] }),
+          line('rails', '#c9b8ae', 1.2, lines('rail', 'transit'), { 'line-dasharray': [4, 3] }),
+          line('minor-edge', '#dccabd', w(1.6, 6.5, 16), lines(...MINOR)),
+          line('major-edge', '#dba78d', w(3.4, 10.5, 24), lines(...MAJOR)),
+          line('motorway-edge', '#cc8e7a', w(4.4, 13, 28), lines('motorway')),
+          line('minor', '#ffffff', w(.8, 4.8, 13.5), lines(...MINOR)),
+          line('major', '#fae0cd', w(2.2, 8.5, 21), lines(...MAJOR)),
+          line('motorway', '#f3c0ae', w(3, 10.5, 24.5), lines('motorway'))
+        ]
+      };
+    };
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css';
+    const js = document.createElement('script'); js.src = 'https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js';
+    css.onerror = js.onerror = fallback;
+    css.onload = () => document.head.appendChild(js);
+    js.onload = async () => {
+      try {
+        const gl = window.maplibregl;
+        const style = restyle(await fetch('https://tiles.openfreemap.org/styles/positron').then(r => r.json()));
+        const map = new gl.Map({ container: el, style, center: [CONFIG.lng, CONFIG.lat], zoom: 14.7, interactive: false, attributionControl: false, fadeDuration: 0 });
+        map.on('error', e => { if (!map.loaded()) fallback(); });
+        const pin = document.createElement('div'); pin.className = 'pin';
+        pin.innerHTML = `<span class="pin-tag">${CONFIG.place}</span><span class="pin-drop"><svg width="28" height="38" viewBox="0 0 28 38"><defs><linearGradient id="pinG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9ac9b"/><stop offset=".55" stop-color="#b07f6f"/><stop offset="1" stop-color="#8f6254"/></linearGradient></defs><path d="M14 37S1.500 23.500 1.500 13.500a12.500 12.500 0 0 1 25 0C26.500 23.500 14 37 14 37Z" fill="url(#pinG)"/><circle cx="14" cy="13.500" r="4.600" fill="#fffdfb"/></svg></span>`;
+        new gl.Marker({ element: pin, anchor: 'bottom' }).setLngLat([CONFIG.lng, CONFIG.lat]).addTo(map);
+        $('#mapCredit').hidden = false;
+        window.addEventListener('resize', () => map.resize());
+        setTimeout(() => map.resize(), 1600);
+      } catch (err) { fallback(); }
+    };
+    document.head.appendChild(css);
+  })();
+
+  /* ── Questions & answers ── */
+  $$('.q > button').forEach(b => b.addEventListener('click', () => {
+    const open = b.parentElement.classList.toggle('open');
+    b.setAttribute('aria-expanded', open);
+  }));
+
+  /* ── Scroll reveal ── */
+  function observe() {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }), { threshold: .15, rootMargin: '0px 0px -6% 0px' });
+    $$('.rv').forEach(el => io.observe(el));
+  }
+
+  /* ── Countdown ── */
+  const pad = n => String(n).padStart(2, '0');
+  function tick() {
+    let s = Math.max(0, Math.floor((WEDDING - Date.now()) / 1000));
+    $('#cd').textContent = pad(Math.floor(s / 86400)); s %= 86400;
+    $('#ch').textContent = pad(Math.floor(s / 3600)); s %= 3600;
+    $('#cm').textContent = pad(Math.floor(s / 60));
+    $('#cs').textContent = pad(s % 60);
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* ── Add to calendar: Google Calendar link, or the .ics file in media/ for Apple and Outlook ── */
+  {
+    const z = d => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
+    const q = new URLSearchParams({
+      action: 'TEMPLATE', text: 'Omnia & Mohamed — Engagement',
+      dates: z(WEDDING) + '/' + z(new Date(CONFIG.end)), location: CONFIG.place, details: MAPS_URL
+    });
+    $('#calGoogle').href = 'https://calendar.google.com/calendar/render?' + q;
+    const btn = $('#calBtn'), menu = $('#calMenu');
+    btn.addEventListener('click', () => { menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', !menu.hidden); });
+  }
+
+  /* ── RSVP: sent to the server, which emails it through Gmail ── */
+  const form = $('#rsvp'), sendBtn = $('#sendBtn'), statusEl = $('#formStatus'), attendBlock = $('#attendBlock');
+  form.addEventListener('change', () => { attendBlock.hidden = new FormData(form).get('attending') === 'No'; });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    if (fd.get('website')) return;                         // bots fill the hidden field
+    const yes = fd.get('attending') !== 'No';
+    const d = {
+      name: String(fd.get('name') || '').trim(), attending: yes ? 'Yes' : 'No',
+      guests: yes ? String(fd.get('guests') || '1') : '0', dietary: yes ? String(fd.get('dietary') || '') : '',
+      email: String(fd.get('email') || '').trim(), message: String(fd.get('message') || '')
+    };
+    statusEl.textContent = '';
+    if (d.name.length < 2) { statusEl.textContent = t('needName'); form.elements.name.focus(); return; }
+    if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) { statusEl.textContent = t('badEmail'); form.elements.email.focus(); return; }
+    sendBtn.disabled = true; sendBtn.textContent = t('sending');
+    try {
+      const res = await fetch(CONFIG.rsvp, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.ok) throw new Error(json.error || 'Server error');
+      thanksKey = yes ? 'thanksYes' : 'thanksNo';
+      $('#thanksBody').textContent = t(thanksKey);
+      form.hidden = true; $('#thanks').hidden = false; $('#thanks').focus({ preventScroll: true });
+    } catch (err) {
+      statusEl.textContent = t('sendErr');
+    } finally { sendBtn.disabled = false; sendBtn.textContent = t('send'); }
+  });
+
+  /* ── Language ── */
+  const FLAGS = {
+    en: '<svg class="flag" viewBox="0 0 60 40"><rect width="60" height="40" fill="#1f3a7a"/><path d="M0 0l60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0l60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="13"/><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="7"/></svg>',
+    ar: '<span class="ar-badge">ع</span>'
+  };
+  const AR = {
+    hint: 'اضغط على الختم للفتح',
+    invite: 'بكل فرح ندعوكم<br>لحضور حفل خطوبتنا',
+    countdown: 'العدّ التنازلي', countdownSub: 'لأجمل يوم في حياتنا',
+    days: 'أيام', hours: 'ساعات', minutes: 'دقائق', seconds: 'ثوانٍ',
+    venue: 'مكان الحفل', directions: 'الاتجاهات', calendar: 'أضف إلى التقويم',
+    calGoogle: 'تقويم جوجل', calApple: 'آبل / Outlook',
+    dayTitle: 'يوم الخطوبة', dayDate: 'الاثنين، 18 يناير 2027',
+    tm1: 'من 7:00 إلى 11:00 مساءً',
+    qa: 'أسئلة<br>وأجوبة', qaSub: 'معلومات تهمّكم',
+    q1: 'ما هو الدريس كود؟', a1: 'نرجو تجنّب ارتداء اللون البيج أو الأبيض.',
+    q2: 'متى يبدأ الحفل؟', a2: 'يوم الاثنين 18 يناير 2027، من الساعة 7:00 إلى 11:00 مساءً.',
+    q3: 'أين المكان وكيف أصل إليه؟', a3: 'في Villa Beit Ward. اضغطوا على «الاتجاهات» تحت الخريطة ليُفتح الموقع على خرائط جوجل.',
+    q4: 'كيف أؤكد حضوري؟', a4: 'املأوا النموذج بالأسفل وأرسلوا ردّكم، وسيصلنا مباشرة.',
+    confirm: 'تأكيد<br>الحضور',
+    fName: 'الاسم الكامل', fEmail: 'البريد الإلكتروني', fAttend: 'هل ستحضر؟',
+    yes: 'أقبل بكل سرور', no: 'أعتذر عن الحضور',
+    fGuests: 'عدد الضيوف', fDiet: 'القيود الغذائية', fMsg: 'رسالة (اختياري)',
+    send: 'إرسال الرد', sending: 'جارٍ الإرسال…', thanks: 'شكرًا لكم',
+    thanksYes: 'وصلنا ردّك. في انتظارك لنحتفل معًا.', thanksNo: 'سنفتقدك. شكرًا لإخبارنا.',
+    needName: 'من فضلك اكتب اسمك.', badEmail: 'البريد الإلكتروني غير صحيح.',
+    sendErr: 'تعذّر إرسال ردّك. تحقّق من الاتصال وحاول مرة أخرى.',
+    phName: 'اسمك', phDiet: 'مثال: نباتي، حساسية', phMsg: 'اكتب رسالة أو ملاحظة'
+  };
+  const EN = {};
+  $$('[data-i18n]').forEach(el => EN[el.dataset.i18n] = el.innerHTML);
+  $$('[data-i18n-ph]').forEach(el => EN[el.dataset.i18nPh] = el.placeholder);
+  Object.assign(EN, {
+    sending: 'Sending…', thanksYes: 'Your reply is in. We can’t wait to celebrate with you.', thanksNo: 'You’ll be missed. Thank you for letting us know.',
+    needName: 'Please tell us your name.', badEmail: 'That email doesn’t look right.',
+    sendErr: 'We couldn’t send your reply. Please check your connection and try again.'
+  });
+  const DICT = { en: EN, ar: AR };
+  let current = 'en', thanksKey = 'thanksYes';
+  function t(key) { return DICT[current][key] || EN[key] || ''; }
+  const lang = $('#lang'), langBtn = $('#langBtn');
+  function setLang(code) {
+    const d = DICT[code]; current = code;
+    $$('[data-i18n]').forEach(el => el.innerHTML = d[el.dataset.i18n]);
+    $$('[data-i18n-ph]').forEach(el => el.placeholder = d[el.dataset.i18nPh]);
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    $('#langFlag').innerHTML = FLAGS[code];
+    $('#langCode').textContent = code.toUpperCase();
+    $('#thanksBody').textContent = t(thanksKey);
+    requestAnimationFrame(fitNames);
+    $$('.lang-menu button').forEach(b => b.setAttribute('aria-checked', b.dataset.lang === code));
+  }
+  $$('.lang-menu button').forEach(b => {
+    b.innerHTML = FLAGS[b.dataset.lang] + b.dataset.lang.toUpperCase();
+    b.addEventListener('click', () => { setLang(b.dataset.lang); toggleMenu(false); });
+  });
+  function toggleMenu(v) { const open = lang.classList.toggle('open', v); langBtn.setAttribute('aria-expanded', open); }
+  langBtn.addEventListener('click', e => { e.stopPropagation(); toggleMenu(); });
+  document.addEventListener('click', e => { if (!lang.contains(e.target)) toggleMenu(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleMenu(false); });
+  setLang('en');
+
+})();
+</script>
+</body>
+</html>

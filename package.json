@@ -1,0 +1,15 @@
+{
+  "name": "omnia-mohamed-invitation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Engagement invitation for Omnia & Mohamed, with RSVP answers emailed through Gmail",
+  "scripts": {
+    "server": "node --use-system-ca --env-file-if-exists=.env.local server/index.mjs",
+    "dev": "node --env-file-if-exists=.env.local server/index.mjs",
+    "test-email": "node --use-system-ca --env-file-if-exists=.env.local server/test-email.mjs"
+  },
+  "dependencies": {
+    "nodemailer": "^10.0.10"
+  }
+}
