@@ -1,4 +1,4 @@
-# Omnia & Mohamed — Engagement invitation
+# Mohamed & Omnia — Engagement invitation
 
 One page (`index.html`), the two photos in `img/`, and a small server that emails
 RSVP answers through Gmail — the same setup as the other invitation sites.
@@ -15,6 +15,7 @@ RSVP answers through Gmail — the same setup as the other invitation sites.
 
 ## Change things
 
+- Guest messages: the "Write Us a Message" section sends a written note or a drawing to the same Gmail inbox (`POST /api/message`).
 - Music: `media/wedding-song.mp3` (starts when the seal is tapped, loops).
 - Envelope: `img/envelope.jpg` is the closed envelope, `media/envelope-opening.mp4` is the opening film (it should start on that same picture and end on white).
 - Photos: replace `img/photo1.jpg` (top) and `img/photo2.jpg` (bottom).

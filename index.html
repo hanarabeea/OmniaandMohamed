@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Omnia &amp; Mohamed — Engagement</title>
-<meta name="description" content="Omnia &amp; Mohamed are getting engaged — 18 January 2027, Villa Beit Ward.">
+<title>Mohamed &amp; Omnia — Engagement</title>
+<meta name="description" content="Mohamed &amp; Omnia are getting engaged — 18 January 2027, Villa Beit Ward.">
 <link rel="preload" as="image" href="img/envelope.jpg" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Pinyon+Script&family=Reenie+Beanie&family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Dancing+Script:wght@500&family=Reenie+Beanie&family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #e7dbd1;
@@ -16,7 +16,7 @@
     --soft: #6d605a;
     --line: rgba(42, 36, 34, .26);
     --serif: "Cormorant Garamond", "Times New Roman", serif;
-    --script: "Pinyon Script", "Snell Roundhand", cursive;
+    --script: "Dancing Script", "Snell Roundhand", cursive;
     --hand: "Reenie Beanie", "Bradley Hand", cursive;
     --col: min(100vw, 480px);                    /* the invitation keeps phone proportions on any screen */
     --gut: calc((100vw - var(--col)) / 2);
@@ -131,9 +131,10 @@
     color: var(--soft); line-height: 1.75;
   }
   .caps-lg { font-size: 17.5px; letter-spacing: .34em; text-transform: uppercase; color: var(--ink); margin-right: -.34em; }
-  .script { font-family: var(--script); font-weight: 400; line-height: 1.12; color: #1d1817; }
+  .script { font-family: var(--script); font-weight: 500; line-height: 1.15; color: #1d1817; }
   h1.script { font-size: calc(var(--col) * .151); margin-top: 20px; white-space: nowrap; line-height: 1; }
-  h1 .amp { font-size: .6em; margin: 0 .1em; }
+  .amp { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 400; }   /* a plain, clear "&" between the script words */
+  h1 .amp { font-size: .7em; margin: 0 .12em; }
   h2.script { font-size: calc(var(--col) * .118); }
   h2.script.two { font-size: calc(var(--col) * .13); line-height: 1.1; }
   h3.script { font-size: calc(var(--col) * 0.122); }
@@ -211,7 +212,7 @@
   /* the map: drawn in the invitation's own colours inside an arched frame */
   .map-frame {
     position: relative; margin: 30px auto 0; width: min(100%, 318px); aspect-ratio: 4 / 5;
-    padding: 7px; border: 1px solid rgba(176, 127, 111, .55); border-radius: 999px 999px 18px 18px;
+    padding: 7px; border: 1px solid rgba(160, 110, 94, .8); border-radius: 999px 999px 18px 18px;
     cursor: pointer; direction: ltr;
   }
   .map-frame::after {   /* second hairline, like a printed border */
@@ -220,11 +221,11 @@
   .map {
     position: relative; width: 100%; height: 100%; overflow: hidden; isolation: isolate;
     border-radius: 999px 999px 12px 12px;
-    background: #f6efe7;
+    background: #e2d4c7;
   }
   .map iframe { width: 100%; height: 100%; border: 0; display: block; filter: grayscale(1) sepia(.25) contrast(.9) brightness(1.04); mix-blend-mode: multiply; }
   .map .maplibregl-canvas { outline: none; }
-  .map::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 22px rgba(120, 85, 70, .16); pointer-events: none; z-index: 3; }
+  .map::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 24px rgba(110, 75, 60, .26); pointer-events: none; z-index: 3; }
   .pin { display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
   .pin-tag {
     padding: 6px 12px 5px; border-radius: 999px; background: #fffdfb; white-space: nowrap;
@@ -256,6 +257,10 @@
   .time { font-size: 34px; font-weight: 300; line-height: 1.1; font-variant-numeric: lining-nums; }
   .item .caps { margin-top: 10px; color: var(--ink); font-size: 11.5px; margin-right: -.32em; }
   .item p.desc { margin-top: 7px; font-style: italic; color: var(--soft); font-size: 16.5px; line-height: 1.55; }
+
+  .note { margin: 22px auto 0; max-width: 310px; font-style: italic; color: var(--soft); font-size: 18px; line-height: 1.6; }
+  .note + .note { margin-top: 12px; }
+  html[lang=ar] .note { font-style: normal; font-size: 19px; }
 
   /* questions & answers */
   .faq { margin-top: 40px; text-align: start; }
@@ -296,6 +301,21 @@
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
   .form-status { margin-top: 14px; text-align: center; font-style: italic; font-size: 15px; color: #8a3a2e; min-height: 1px; }
   .submit:disabled { opacity: .6; cursor: default; }
+  .form-status.ok { color: #3f6a3a; }
+
+  /* write or draw a message */
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 28px; }
+  .tabs button { padding: 13px 4px; border: 1px solid rgba(42, 36, 34, .35); font-size: 9px; letter-spacing: .24em; text-transform: uppercase; color: var(--soft); transition: background .25s, color .25s, border-color .25s; }
+  .tabs button[aria-selected="true"] { background: #2b2826; border-color: #2b2826; color: #f6eee8; }
+  .pens { display: flex; justify-content: center; gap: 13px; margin-bottom: 14px; }
+  .pen { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #fffdfb; box-shadow: 0 0 0 1px rgba(42, 36, 34, .22); transition: box-shadow .2s, transform .2s; }
+  .pen[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); transform: scale(1.12); }
+  .pad { border: 1px solid rgba(42, 36, 34, .18); background: #fff; }
+  .pad canvas { display: block; width: 100%; height: 300px; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .pad-tools { display: flex; gap: 8px; margin: 10px 0 30px; }
+  .pad-tools button { padding: 9px 16px; border: 1px solid rgba(42, 36, 34, .3); font-size: 9px; letter-spacing: .22em; text-transform: uppercase; color: var(--soft); }
+  .pad-tools button:disabled { opacity: .4; cursor: default; }
+  html[lang=ar] :is(.tabs button, .pad-tools button) { letter-spacing: 0; font-size: 13px; }
   html[lang=ar] .q > button { font-size: 18px; }
   html[lang=ar] .a p { font-size: 16.5px; }
   footer { margin-top: 110px; }
@@ -306,7 +326,7 @@
   html[lang=ar] .rights a { font-family: "Cormorant Garamond", serif; letter-spacing: .08em; }
 
   /* ───────── Arabic (right-to-left) ───────── */
-  .latin { font-family: "Pinyon Script", "Snell Roundhand", cursive !important; direction: ltr; unicode-bidi: isolate; }
+  .latin { font-family: "Dancing Script", "Snell Roundhand", cursive !important; direction: ltr; unicode-bidi: isolate; }
   .ltr { direction: ltr; unicode-bidi: isolate; }
   html[lang=ar] { --serif: "Amiri", "Cormorant Garamond", serif; --script: "Aref Ruqaa", "Amiri", serif; }
   html[lang=ar] body { font-size: 16.5px; line-height: 1.75; }
@@ -371,7 +391,7 @@
 <main>
   <section class="hero">
     <p class="caps seq s1" data-i18n="invite">We joyfully invite<br>you to our engagement</p>
-    <h1 class="script latin seq s2" id="names">Omnia <span class="amp">&amp;</span> Mohamed</h1>
+    <h1 class="script latin seq s2" id="names">Mohamed <span class="amp">&amp;</span> Omnia</h1>
     <div class="printer seq s3">
       <div class="slot"></div>
       <div class="feed">
@@ -428,16 +448,19 @@
   </section>
 
   <section>
-    <h2 class="script two rv" data-i18n="qa">Questions<br><span style="font-size:.62em;margin-right:.2em">&amp;</span>Answers</h2>
+    <h2 class="script rv" data-i18n="dress">Dress Code</h2>
+    <div class="rule rv" style="--d:.15s"></div>
+    <p class="note rv" style="--d:.25s" data-i18n="dressD">Formal wear for men.</p>
+    <p class="note rv" style="--d:.35s" data-i18n="dressD2">We kindly ask our guests to choose any colour except white and beige.</p>
+  </section>
+
+  <section>
+    <h2 class="script two rv" data-i18n="qa">Questions<br><span class="amp" style="font-size:.7em;margin-right:.2em">&amp;</span>Answers</h2>
     <p class="sub rv" style="--d:.15s" data-i18n="qaSub">Good to Know</p>
     <div class="rule rv" style="--d:.25s"></div>
     <div class="faq">
       <div class="q open rv">
-        <button aria-expanded="true"><span data-i18n="q1">What is the dress code?</span><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 3.5 5 7l3.5-3.5"/></svg></button>
-        <div class="a"><div><p data-i18n="a1">Kindly avoid wearing beige or white.</p></div></div>
-      </div>
-      <div class="q rv">
-        <button aria-expanded="false"><span data-i18n="q2">When does it start?</span><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 3.5 5 7l3.5-3.5"/></svg></button>
+        <button aria-expanded="true"><span data-i18n="q2">When does it start?</span><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 3.5 5 7l3.5-3.5"/></svg></button>
         <div class="a"><div><p data-i18n="a2">Monday, January 18, 2027, from 7:00 PM to 11:00 PM.</p></div></div>
       </div>
       <div class="q rv">
@@ -490,8 +513,41 @@
     </div>
   </section>
 
+  <section id="message">
+    <h2 class="script two rv" data-i18n="msgTitle">Write Us<br>a Message</h2>
+    <p class="sub rv" style="--d:.15s" data-i18n="msgSub">Leave us a note or message</p>
+    <div class="rule rv" style="--d:.25s"></div>
+    <div class="card rv">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-mode="written" data-i18n="msgWritten">Written message</button>
+        <button type="button" role="tab" aria-selected="false" data-mode="drawn" data-i18n="msgDrawn">Drawn message</button>
+      </div>
+      <form id="msgForm" novalidate>
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="field" id="paneWritten">
+          <label for="mText" data-i18n="msgYour">Your message</label>
+          <textarea id="mText" name="message" rows="5" maxlength="2000" placeholder="Write your message here..." data-i18n-ph="phMsgText"></textarea>
+        </div>
+        <div id="paneDrawn" hidden>
+          <div class="pens" id="pens" role="group" aria-label="Pen colour"></div>
+          <div class="pad"><canvas id="pad" aria-label="Drawing area"></canvas></div>
+          <div class="pad-tools">
+            <button type="button" id="padUndo" disabled data-i18n="undo">Undo</button>
+            <button type="button" id="padClear" data-i18n="clear">Clear</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="mName" data-i18n="msgName">Your name</label>
+          <input id="mName" name="name" type="text" required autocomplete="name" placeholder="Your name" data-i18n-ph="phName">
+        </div>
+        <button class="submit" type="submit" id="msgBtn" data-i18n="msgSend">Send message</button>
+        <p class="form-status" id="msgStatus" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
   <footer class="rv">
-    <p class="script latin">Omnia <span style="font-size:.6em">&amp;</span> Mohamed</p>
+    <p class="script latin">Mohamed <span class="amp" style="font-size:.7em">&amp;</span> Omnia</p>
     <p class="caps ltr" style="margin-top:6px">18 · 01 · 2027</p>
     <p class="rights" data-i18n="rights">&copy; 2026 <a href="https://www.instagram.com/digitiva.co" target="_blank" rel="noopener">Digitiva</a> &middot; All rights reserved</p>
   </footer>
@@ -509,7 +565,8 @@
     end: '2027-01-18T23:00:00+02:00',         // 11:00 PM
     place: 'Villa Beit Ward',
     lat: 29.957333, lng: 31.177757,
-    rsvp: '/api/rsvp'                         // answered by server/index.mjs, which emails it through Gmail
+    rsvp: '/api/rsvp',                        // both are answered by server/index.mjs, which emails them through Gmail
+    message: '/api/message'
   };
   const WEDDING = new Date(CONFIG.start);
   const MAPS_URL = `https://www.google.com/maps?q=${CONFIG.lat},${CONFIG.lng}`;
@@ -689,25 +746,25 @@
         version: 8,
         sources: { [S]: st.sources[S] },
         layers: [
-          { id: 'land', type: 'background', paint: { 'background-color': '#f6efe7' } },
-          fill('homes', 'landuse', '#f2e7dc', cls('residential', 'suburb', 'neighbourhood', 'commercial', 'retail')),
-          fill('fields', 'landcover', '#e3ebcd', cls('farmland')),
-          fill('sand', 'landcover', '#f1e5c8', cls('sand')),
-          fill('grass', 'landcover', '#d2e4bd', cls('grass', 'wetland')),
-          fill('woods', 'landcover', '#c1d9ae', cls('wood')),
-          fill('parks', 'park', '#cfe3ba'),
-          fill('greens', 'landuse', '#d2e4bd', cls('cemetery', 'pitch', 'stadium', 'playground', 'garden')),
-          fill('water', 'water', '#b1d4e0'),
-          { id: 'streams', type: 'line', source: S, 'source-layer': 'waterway', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#b1d4e0', 'line-width': w(1, 3, 8) } },
-          fill('buildings', 'building', '#ecd8ca', null, { 'fill-outline-color': '#dcc1b1' }),
-          line('paths', '#cfb3a3', 1.1, lines('path', 'track'), { 'line-dasharray': [2, 2] }),
-          line('rails', '#c9b8ae', 1.2, lines('rail', 'transit'), { 'line-dasharray': [4, 3] }),
-          line('minor-edge', '#dccabd', w(1.6, 6.5, 16), lines(...MINOR)),
-          line('major-edge', '#dba78d', w(3.4, 10.5, 24), lines(...MAJOR)),
-          line('motorway-edge', '#cc8e7a', w(4.4, 13, 28), lines('motorway')),
-          line('minor', '#ffffff', w(.8, 4.8, 13.5), lines(...MINOR)),
-          line('major', '#fae0cd', w(2.2, 8.5, 21), lines(...MAJOR)),
-          line('motorway', '#f3c0ae', w(3, 10.5, 24.5), lines('motorway'))
+          { id: 'land', type: 'background', paint: { 'background-color': '#e2d4c7' } },
+          fill('homes', 'landuse', '#dccdbf', cls('residential', 'suburb', 'neighbourhood', 'commercial', 'retail')),
+          fill('fields', 'landcover', '#cfd9b4', cls('farmland')),
+          fill('sand', 'landcover', '#e0d1ad', cls('sand')),
+          fill('grass', 'landcover', '#bdd3a4', cls('grass', 'wetland')),
+          fill('woods', 'landcover', '#a9c792', cls('wood')),
+          fill('parks', 'park', '#b9d2a0'),
+          fill('greens', 'landuse', '#bdd3a4', cls('cemetery', 'pitch', 'stadium', 'playground', 'garden')),
+          fill('water', 'water', '#96c0d0'),
+          { id: 'streams', type: 'line', source: S, 'source-layer': 'waterway', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#96c0d0', 'line-width': w(1, 3, 8) } },
+          fill('buildings', 'building', '#d4bcab', null, { 'fill-outline-color': '#bfa18e' }),
+          line('paths', '#b89785', 1.1, lines('path', 'track'), { 'line-dasharray': [2, 2] }),
+          line('rails', '#b3a093', 1.2, lines('rail', 'transit'), { 'line-dasharray': [4, 3] }),
+          line('minor-edge', '#bfa796', w(1.6, 6.5, 16), lines(...MINOR)),
+          line('major-edge', '#c08768', w(3.4, 10.5, 24), lines(...MAJOR)),
+          line('motorway-edge', '#b0705b', w(4.4, 13, 28), lines('motorway')),
+          line('minor', '#f8f0e8', w(.8, 4.8, 13.5), lines(...MINOR)),
+          line('major', '#f1cbb0', w(2.2, 8.5, 21), lines(...MAJOR)),
+          line('motorway', '#e6a48f', w(3, 10.5, 24.5), lines('motorway'))
         ]
       };
     };
@@ -761,7 +818,7 @@
   {
     const z = d => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
     const q = new URLSearchParams({
-      action: 'TEMPLATE', text: 'Omnia & Mohamed — Engagement',
+      action: 'TEMPLATE', text: 'Mohamed & Omnia — Engagement',
       dates: z(WEDDING) + '/' + z(new Date(CONFIG.end)), location: CONFIG.place, details: MAPS_URL
     });
     $('#calGoogle').href = 'https://calendar.google.com/calendar/render?' + q;
@@ -798,6 +855,83 @@
     } finally { sendBtn.disabled = false; sendBtn.textContent = t('send'); }
   });
 
+  /* ── Write or draw us a message: sent to the server, which emails it through Gmail ── */
+  {
+    const mForm = $('#msgForm'), mBtn = $('#msgBtn'), mStatus = $('#msgStatus');
+    const paneW = $('#paneWritten'), paneD = $('#paneDrawn'), pad = $('#pad'), undoBtn = $('#padUndo');
+    const PENS = ['#000000', '#EF4444', '#3B82F6', '#10B981', '#8B5CF6', '#F59E0B'];
+    let mode = 'written', ink = PENS[0], g = null, drawing = false, last = null, history = [], trimmed = false, hasInk = false;
+    const say = (key, ok) => { mStatus.textContent = key ? t(key) : ''; mStatus.classList.toggle('ok', !!ok); mStatus.dataset.key = key || ''; };
+
+    PENS.forEach((c, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'pen'; b.style.background = c;
+      b.setAttribute('aria-label', 'Pen ' + (i + 1)); b.setAttribute('aria-pressed', i === 0);
+      b.addEventListener('click', () => { ink = c; $$('.pen').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+      $('#pens').appendChild(b);
+    });
+
+    function setupPad() {   // size the drawing surface to the screen the first time it is shown
+      if (g) return;
+      const r = pad.getBoundingClientRect(), k = Math.min(3, window.devicePixelRatio || 1);
+      pad.width = Math.round(r.width * k); pad.height = Math.round(r.height * k);
+      g = pad.getContext('2d', { willReadFrequently: true });
+      g.fillStyle = '#fff'; g.fillRect(0, 0, pad.width, pad.height);
+    }
+    const wipe = () => { if (g) { g.fillStyle = '#fff'; g.fillRect(0, 0, pad.width, pad.height); } history = []; trimmed = false; hasInk = false; undoBtn.disabled = true; };
+    const at = e => { const r = pad.getBoundingClientRect(); return { x: (e.clientX - r.left) * pad.width / r.width, y: (e.clientY - r.top) * pad.height / r.height }; };
+
+    pad.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      e.preventDefault(); setupPad();
+      history.push(g.getImageData(0, 0, pad.width, pad.height));
+      if (history.length > 20) { history.shift(); trimmed = true; }
+      undoBtn.disabled = false; hasInk = true; drawing = true; last = at(e);
+      try { pad.setPointerCapture(e.pointerId); } catch {}
+      g.lineCap = g.lineJoin = 'round'; g.strokeStyle = g.fillStyle = ink;
+      g.lineWidth = 3 * pad.width / pad.getBoundingClientRect().width;
+      g.beginPath(); g.arc(last.x, last.y, g.lineWidth / 2, 0, 7); g.fill();   // a tap leaves a dot
+    });
+    pad.addEventListener('pointermove', e => {
+      if (!drawing) return;
+      e.preventDefault();
+      const pts = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+      (pts.length ? pts : [e]).forEach(ev => { const q = at(ev); g.beginPath(); g.moveTo(last.x, last.y); g.lineTo(q.x, q.y); g.stroke(); last = q; });
+    });
+    const lift = () => { drawing = false; };
+    pad.addEventListener('pointerup', lift); pad.addEventListener('pointercancel', lift);
+    undoBtn.addEventListener('click', () => {
+      const prev = history.pop(); if (prev) g.putImageData(prev, 0, 0);
+      undoBtn.disabled = !history.length; hasInk = history.length > 0 || trimmed;
+    });
+    $('#padClear').addEventListener('click', wipe);
+
+    $$('.tabs button').forEach(b => b.addEventListener('click', () => {
+      mode = b.dataset.mode;
+      $$('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+      paneW.hidden = mode !== 'written'; paneD.hidden = mode !== 'drawn';
+      if (mode === 'drawn') setupPad();
+      say('');
+    }));
+
+    mForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const fd = new FormData(mForm);
+      if (fd.get('website')) return;                       // bots fill the hidden field
+      const name = String(fd.get('name') || '').trim(), text = String(fd.get('message') || '').trim();
+      if (name.length < 2 || (mode === 'written' ? !text : !hasInk)) return say('msgNeed');
+      const d = mode === 'written' ? { name, type: 'written', message: text } : { name, type: 'drawn', image: pad.toDataURL('image/png') };
+      mBtn.disabled = true; mBtn.textContent = t('msgSending'); say('');
+      try {
+        const res = await fetch(CONFIG.message, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.ok) throw new Error(json.error || 'Server error');
+        mForm.reset(); wipe(); say('msgSent', true);
+      } catch (err) { say('msgErr'); }
+      finally { mBtn.disabled = false; mBtn.textContent = t('msgSend'); }
+    });
+  }
+
   /* ── Language ── */
   const FLAGS = {
     en: '<svg class="flag" viewBox="0 0 60 40"><rect width="60" height="40" fill="#1f3a7a"/><path d="M0 0l60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0l60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="13"/><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="7"/></svg>',
@@ -813,11 +947,17 @@
     dayTitle: 'يوم الخطوبة', dayDate: 'الاثنين، 18 يناير 2027',
     tm1: 'من 7:00 إلى 11:00 مساءً',
     qa: 'أسئلة<br>وأجوبة', qaSub: 'معلومات تهمّكم',
-    q1: 'ما هو الدريس كود؟', a1: 'نرجو تجنّب ارتداء اللون البيج أو الأبيض.',
+    dress: 'الدريس كود',
+    dressD: 'الزيّ الرسمي للرجال.',
+    dressD2: 'ونرجو من ضيوفنا الكرام اختيار أي لون ما عدا الأبيض والبيج.',
     q2: 'متى يبدأ الحفل؟', a2: 'يوم الاثنين 18 يناير 2027، من الساعة 7:00 إلى 11:00 مساءً.',
     q3: 'أين المكان وكيف أصل إليه؟', a3: 'في Villa Beit Ward. اضغطوا على «الاتجاهات» تحت الخريطة ليُفتح الموقع على خرائط جوجل.',
     q4: 'كيف أؤكد حضوري؟', a4: 'املأوا النموذج بالأسفل وأرسلوا ردّكم، وسيصلنا مباشرة.',
     confirm: 'تأكيد<br>الحضور',
+    msgTitle: 'اكتبوا لنا<br>رسالة', msgSub: 'اتركوا لنا رسالة', msgWritten: 'رسالة مكتوبة', msgDrawn: 'رسالة مرسومة',
+    msgYour: 'رسالتك', msgName: 'اسمك', undo: 'تراجع', clear: 'مسح', msgSend: 'إرسال الرسالة',
+    msgSending: 'جاري إرسال رسالتك...', msgSent: 'تم إرسال الرسالة بنجاح!', msgNeed: 'الرجاء إدخال الاسم وكتابة رسالة',
+    msgErr: 'تعذّر إرسال رسالتك. تحقّق من الاتصال وحاول مرة أخرى.', phMsgText: 'اكتب رسالتك هنا...',
     fName: 'الاسم الكامل', fEmail: 'البريد الإلكتروني', fAttend: 'هل ستحضر؟',
     yes: 'أقبل بكل سرور', no: 'أعتذر عن الحضور',
     fGuests: 'عدد الضيوف', fMsg: 'رسالة (اختياري)',
@@ -834,7 +974,9 @@
   Object.assign(EN, {
     sending: 'Sending…', thanksYes: 'Your reply is in. We can’t wait to celebrate with you.', thanksNo: 'You’ll be missed. Thank you for letting us know.',
     needName: 'Please tell us your name.', badEmail: 'That email doesn’t look right.',
-    sendErr: 'We couldn’t send your reply. Please check your connection and try again.'
+    sendErr: 'We couldn’t send your reply. Please check your connection and try again.',
+    msgSending: 'Sending your message...', msgSent: 'Message sent successfully!', msgNeed: 'Please enter your name and write a message',
+    msgErr: 'We couldn’t send your message. Please check your connection and try again.'
   });
   const DICT = { en: EN, ar: AR };
   let current = 'en', thanksKey = 'thanksYes';
@@ -849,6 +991,7 @@
     $('#langFlag').innerHTML = FLAGS[code];
     $('#langCode').textContent = code.toUpperCase();
     $('#thanksBody').textContent = t(thanksKey);
+    const ms = $('#msgStatus'); if (ms.dataset.key) ms.textContent = t(ms.dataset.key);
     requestAnimationFrame(fitNames);
     $$('.lang-menu button').forEach(b => b.setAttribute('aria-checked', b.dataset.lang === code));
   }

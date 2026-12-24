@@ -1,6 +1,6 @@
 BEGIN:VCALENDAR
 VERSION:2.0
-PRODID:-//Omnia and Mohamed//Engagement//EN
+PRODID:-//Mohamed and Omnia//Engagement//EN
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
@@ -8,7 +8,7 @@ UID:omnia-mohamed-engagement-20270118@invitation
 DTSTAMP:20261224T000000Z
 DTSTART:20270118T170000Z
 DTEND:20270118T210000Z
-SUMMARY:Omnia & Mohamed — Engagement
+SUMMARY:Mohamed & Omnia — Engagement
 LOCATION:Villa Beit Ward
 GEO:29.957333;31.177757
 URL:https://www.google.com/maps?q=29.957333%2C31.177757

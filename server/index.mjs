@@ -1,4 +1,4 @@
-// Small backend that serves the invitation AND emails the RSVP answers (same setup as the other invitation sites).
+// Small backend that serves the invitation AND emails the RSVP answers and guest messages (same setup as the other invitation sites).
 // Run with:  npm run server   (reads .env.local)
 // Needs in .env.local: SMTP_USER, SMTP_PASS (Gmail App Password), CONTACT_EMAIL
 import http from "node:http";
@@ -13,7 +13,7 @@ import {
   missingEnv,
   explainMailError,
 } from "./mailer.mjs";
-import { buildRsvpEmail } from "./email-template.mjs";
+import { buildRsvpEmail, buildMessageEmail } from "./email-template.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const port = Number(process.env.PORT || 3001);
@@ -36,12 +36,12 @@ const sendJson = (res, status, body) => {
   res.end(JSON.stringify(body));
 };
 
-const readBody = (req) =>
+const readBody = (req, max = 100_000) =>
   new Promise((resolve, reject) => {
     let raw = "";
     req.on("data", (chunk) => {
       raw += chunk;
-      if (raw.length > 100_000) {
+      if (raw.length > max) {
         reject(new Error("Body too large"));
         req.destroy();
       }
@@ -85,6 +85,57 @@ const handleRsvp = async (req, res) => {
       subject,
       text,
       html,
+    });
+    sendJson(res, 200, { ok: true });
+  } catch (error) {
+    console.error("Email failed:", error.message);
+    sendJson(res, 500, { error: "Could not send email" });
+  }
+};
+
+// "Write Us a Message": a written note, or a drawing that arrives as a PNG picture.
+const MAX_DRAWING = 3 * 1024 * 1024;
+const PNG_START = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+const handleMessage = async (req, res) => {
+  const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown").split(",")[0].trim();
+  if (tooMany(ip)) return sendJson(res, 429, { error: "Too many requests" });
+
+  let data;
+  try {
+    data = JSON.parse(await readBody(req, 5_000_000));
+  } catch {
+    return sendJson(res, 400, { error: "Invalid request" });
+  }
+
+  const name = clean(data.name, 100);
+  if (!name) return sendJson(res, 400, { error: "Name is required" });
+
+  const drawn = data.type === "drawn";
+  let message = "";
+  let drawing = null;
+  if (drawn) {
+    // Only a real PNG is accepted, nothing else can be attached.
+    const match = /^data:image\/png;base64,([A-Za-z0-9+/]+={0,2})$/.exec(String(data.image || ""));
+    if (!match) return sendJson(res, 400, { error: "Drawing is missing" });
+    drawing = Buffer.from(match[1], "base64");
+    const isPng = drawing.length > 8 && drawing.subarray(0, 8).equals(PNG_START);
+    if (!isPng || drawing.length > MAX_DRAWING) return sendJson(res, 400, { error: "Drawing is not valid" });
+  } else {
+    message = clean(data.message, 2000);
+    if (!message) return sendJson(res, 400, { error: "Message is required" });
+  }
+
+  const { subject, text, html } = buildMessageEmail({ name, message, drawn, siteUrl: NEXT_PUBLIC_SITE_URL });
+
+  try {
+    await transporter.sendMail({
+      from: `"Engagement Messages" <${SMTP_USER}>`,
+      to: CONTACT_EMAIL,
+      subject,
+      text,
+      html,
+      ...(drawn ? { attachments: [{ filename: "drawing.png", content: drawing, contentType: "image/png", cid: "guest-drawing" }] } : {}),
     });
     sendJson(res, 200, { ok: true });
   } catch (error) {
@@ -164,6 +215,7 @@ const serveStatic = (req, res) => {
 http
   .createServer((req, res) => {
     if (req.method === "POST" && req.url === "/api/rsvp") return handleRsvp(req, res);
+    if (req.method === "POST" && req.url === "/api/message") return handleMessage(req, res);
     if (req.method === "GET" || req.method === "HEAD") return serveStatic(req, res);
     sendJson(res, 405, { error: "Method not allowed" });
   })
