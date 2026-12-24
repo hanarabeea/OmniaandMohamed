@@ -8,14 +8,17 @@ import { buildRsvpEmail, buildMessageEmail } from "./email-template.mjs";
 
 const clean = (value, max) => String(value ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim().slice(0, max);
 
-// Very small in-memory rate limit: 5 requests per IP per 10 minutes.
+// Very small in-memory rate limit: 30 requests per IP per 10 minutes.
+// Kept generous on purpose: a whole family on one home Wi-Fi, or many guests on the same
+// mobile network, reach the server from a single IP address.
+const LIMIT = 30;
 const hits = new Map();
 const tooMany = (ip) => {
   const now = Date.now();
   const recent = (hits.get(ip) || []).filter((t) => now - t < 10 * 60 * 1000);
   recent.push(now);
   hits.set(ip, recent);
-  return recent.length > 5;
+  return recent.length > LIMIT;
 };
 
 const reply = (status, body) => ({ status, body });
