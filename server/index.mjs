@@ -5,31 +5,11 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  transporter,
-  SMTP_USER,
-  CONTACT_EMAIL,
-  NEXT_PUBLIC_SITE_URL,
-  missingEnv,
-  explainMailError,
-} from "./mailer.mjs";
-import { buildRsvpEmail, buildMessageEmail } from "./email-template.mjs";
+import { transporter, SMTP_USER, CONTACT_EMAIL, missingEnv, explainMailError } from "./mailer.mjs";
+import { processRsvp, processMessage } from "./handlers.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const port = Number(process.env.PORT || 3001);
-
-const clean = (value, max) => String(value ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim().slice(0, max);
-
-// Very small in-memory rate limit: 5 requests per IP per 10 minutes.
-// Behind nginx the real visitor IP arrives in X-Forwarded-For.
-const hits = new Map();
-const tooMany = (ip) => {
-  const now = Date.now();
-  const recent = (hits.get(ip) || []).filter((t) => now - t < 10 * 60 * 1000);
-  recent.push(now);
-  hits.set(ip, recent);
-  return recent.length > 5;
-};
 
 const sendJson = (res, status, body) => {
   res.writeHead(status, { "Content-Type": "application/json" });
@@ -50,99 +30,21 @@ const readBody = (req, max = 100_000) =>
     req.on("error", reject);
   });
 
-const handleRsvp = async (req, res) => {
+// Reads the JSON a guest sent and hands it to the shared logic in handlers.mjs
+// (the same logic the Vercel functions in api/ use). Behind nginx the real visitor IP arrives in X-Forwarded-For.
+const handle = (process, maxBody) => async (req, res) => {
   const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown").split(",")[0].trim();
-  if (tooMany(ip)) return sendJson(res, 429, { error: "Too many requests" });
-
   let data;
   try {
-    data = JSON.parse(await readBody(req));
+    data = JSON.parse(await readBody(req, maxBody));
   } catch {
     return sendJson(res, 400, { error: "Invalid request" });
   }
-
-  const name = clean(data.name, 100);
-  const attending = data.attending === "No" || data.attending === "no" ? "No" : "Yes";
-  const guests = attending === "Yes" ? Math.min(Math.max(parseInt(data.guests, 10) || 1, 1), 10) : 0;
-  const side = ["Bride", "Groom", "Both"].includes(data.side) ? data.side : "";
-  const guestNames = clean(data.guestNames, 300);
-  const phone = clean(data.phone, 40);
-  const email = clean(data.email, 120);
-  const message = clean(data.message, 1000);
-
-  if (!name) return sendJson(res, 400, { error: "Name is required" });
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return sendJson(res, 400, { error: "Invalid email" });
-
-  const { subject, text, html } = buildRsvpEmail({
-    name, attending, guests, side, guestNames, phone, email, message, siteUrl: NEXT_PUBLIC_SITE_URL,
-  });
-
-  try {
-    await transporter.sendMail({
-      from: `"Engagement RSVP" <${SMTP_USER}>`,
-      to: CONTACT_EMAIL,
-      ...(email ? { replyTo: email } : {}),
-      subject,
-      text,
-      html,
-    });
-    sendJson(res, 200, { ok: true });
-  } catch (error) {
-    console.error("Email failed:", error.message);
-    sendJson(res, 500, { error: "Could not send email" });
-  }
+  const { status, body } = await process(data, ip);
+  sendJson(res, status, body);
 };
-
-// "Write Us a Message": a written note, or a drawing that arrives as a PNG picture.
-const MAX_DRAWING = 3 * 1024 * 1024;
-const PNG_START = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-
-const handleMessage = async (req, res) => {
-  const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown").split(",")[0].trim();
-  if (tooMany(ip)) return sendJson(res, 429, { error: "Too many requests" });
-
-  let data;
-  try {
-    data = JSON.parse(await readBody(req, 5_000_000));
-  } catch {
-    return sendJson(res, 400, { error: "Invalid request" });
-  }
-
-  const name = clean(data.name, 100);
-  if (!name) return sendJson(res, 400, { error: "Name is required" });
-
-  const drawn = data.type === "drawn";
-  let message = "";
-  let drawing = null;
-  if (drawn) {
-    // Only a real PNG is accepted, nothing else can be attached.
-    const match = /^data:image\/png;base64,([A-Za-z0-9+/]+={0,2})$/.exec(String(data.image || ""));
-    if (!match) return sendJson(res, 400, { error: "Drawing is missing" });
-    drawing = Buffer.from(match[1], "base64");
-    const isPng = drawing.length > 8 && drawing.subarray(0, 8).equals(PNG_START);
-    if (!isPng || drawing.length > MAX_DRAWING) return sendJson(res, 400, { error: "Drawing is not valid" });
-  } else {
-    message = clean(data.message, 2000);
-    if (!message) return sendJson(res, 400, { error: "Message is required" });
-  }
-
-  const { subject, text, html } = buildMessageEmail({ name, message, drawn, siteUrl: NEXT_PUBLIC_SITE_URL });
-
-  try {
-    await transporter.sendMail({
-      from: `"Engagement Messages" <${SMTP_USER}>`,
-      to: CONTACT_EMAIL,
-      subject,
-      text,
-      html,
-      ...(drawn ? { attachments: [{ filename: "drawing.png", content: drawing, contentType: "image/png", cid: "guest-drawing" }] } : {}),
-    });
-    sendJson(res, 200, { ok: true });
-  } catch (error) {
-    console.error("Email failed:", error.message);
-    sendJson(res, 500, { error: "Could not send email" });
-  }
-};
+const handleRsvp = handle(processRsvp, 100_000);
+const handleMessage = handle(processMessage, 5_000_000);   // a drawing is a picture, so it needs more room
 
 const mime = {
   ".html": "text/html; charset=utf-8",

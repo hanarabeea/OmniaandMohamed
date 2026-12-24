@@ -21,3 +21,12 @@ RSVP answers through Gmail — the same setup as the other invitation sites.
 - Photos: replace `img/photo1.jpg` (top) and `img/photo2.jpg` (bottom).
 - Date, time, place and map pin: the `CONFIG` block near the top of the script in `index.html`.
 - Calendar: if the date or time changes, also update `media/omnia-mohamed-engagement.ics` (times in it are UTC, two hours behind Cairo).
+
+## Running on Vercel
+
+The site also works straight from Vercel: `index.html`, `img/` and `media/` are served as they are, and
+`api/rsvp.mjs` and `api/message.mjs` run as Vercel functions that send the emails.
+
+In the Vercel project, open Settings -> Environment Variables and add the same three values as `.env.local`:
+`SMTP_USER`, `SMTP_PASS` (Gmail App Password) and `CONTACT_EMAIL`. Then redeploy: Vercel only gives new
+values to deployments made after they were added.
