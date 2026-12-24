@@ -23,7 +23,7 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { -webkit-text-size-adjust: 100%; }
-  html { background: #cdbfb5; }
+  html { background: #cdbfb5; overflow-x: clip; }
   body {
     background: #cdbfb5;
     color: var(--ink);
@@ -298,7 +298,8 @@
   .submit:hover { background: #000; }
   .thanks { text-align: center; padding: 26px 0; }
   .thanks .script { font-size: 46px; }
-  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  /* anti-spam field: hidden in place (never pushed off-screen, which makes right-to-left pages slide sideways) */
+  .hp { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); opacity: 0; pointer-events: none; }
   .form-status { margin-top: 14px; text-align: center; font-style: italic; font-size: 15px; color: #8a3a2e; min-height: 1px; }
   .submit:disabled { opacity: .6; cursor: default; }
   .form-status.ok { color: #3f6a3a; }
