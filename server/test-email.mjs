@@ -18,7 +18,6 @@ try {
     name: "Test Guest",
     attending: "Yes",
     guests: 2,
-    dietary: "No nuts",
     phone: "",
     email: "",
     message: "This is a test message - if you can read this, RSVP emails work.",

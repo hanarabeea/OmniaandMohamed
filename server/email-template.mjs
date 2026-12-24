@@ -26,7 +26,7 @@ const dash = `<span style="color:#b9aca5;">—</span>`;
 const orDash = (v) => (v ? escapeHtml(v).replace(/\n/g, "<br>") : dash);
 
 export const buildRsvpEmail = ({
-  name, attending, guests, dietary, phone, email, message, siteUrl, receivedAt = new Date(),
+  name, attending, guests, phone, email, message, siteUrl, receivedAt = new Date(),
 }) => {
   const yes = attending === "Yes";
   const when = formatDate(receivedAt);
@@ -67,7 +67,6 @@ export const buildRsvpEmail = ({
             <div style="margin-top:12px;">${badge}</div>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:20px;border-top:1px solid ${LINE};">
               ${yes ? row("Guests", `${guests} ${guests === 1 ? "person" : "people"}`) : ""}
-              ${yes ? row("Dietary", orDash(dietary)) : ""}
               ${phoneHtml ? row("Phone", phoneHtml) : ""}
               ${row("Email", emailHtml)}
               ${row("Message", messageBlock)}
@@ -91,7 +90,7 @@ export const buildRsvpEmail = ({
     "",
     `Name: ${name}`,
     `Attending: ${yes ? "Yes" : "No"}`,
-    ...(yes ? [`Guests: ${guests}`, `Dietary: ${dietary || "-"}`] : []),
+    ...(yes ? [`Guests: ${guests}`] : []),
     ...(phone ? [`Phone: ${phone}`] : []),
     `Email: ${email || "-"}`,
     `Message: ${message || "-"}`,

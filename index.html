@@ -111,6 +111,7 @@
     background: #2b2826; color: #f6eee8;
     display: grid; place-items: center;
     box-shadow: 0 4px 12px rgba(40, 25, 20, .28);
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
     opacity: 0; transition: opacity .9s .2s, transform .2s;
   }
   .sound:hover { transform: scale(1.06); }
@@ -299,6 +300,10 @@
   html[lang=ar] .a p { font-size: 16.5px; }
   footer { margin-top: 110px; }
   footer .script { font-size: 42px; }
+  .rights { margin-top: 64px; font-size: 11px; letter-spacing: .14em; color: var(--soft); }
+  .rights a { color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-color: rgba(42, 36, 34, .35); text-underline-offset: 3px; }
+  html[lang=ar] .rights { letter-spacing: 0; font-size: 13.5px; }
+  html[lang=ar] .rights a { font-family: "Cormorant Garamond", serif; letter-spacing: .08em; }
 
   /* ───────── Arabic (right-to-left) ───────── */
   .latin { font-family: "Pinyon Script", "Snell Roundhand", cursive !important; direction: ltr; unicode-bidi: isolate; }
@@ -470,10 +475,6 @@
             <label for="fGuests" data-i18n="fGuests">Number of guests</label>
             <input id="fGuests" name="guests" type="number" min="1" max="10" value="1" inputmode="numeric">
           </div>
-          <div class="field">
-            <label for="fDiet" data-i18n="fDiet">Dietary restrictions</label>
-            <input id="fDiet" name="dietary" type="text" placeholder="e.g. vegetarian, vegan, allergies" data-i18n-ph="phDiet">
-          </div>
         </div>
         <div class="field">
           <label for="fMsg" data-i18n="fMsg">Message (optional)</label>
@@ -492,6 +493,7 @@
   <footer class="rv">
     <p class="script latin">Omnia <span style="font-size:.6em">&amp;</span> Mohamed</p>
     <p class="caps ltr" style="margin-top:6px">18 · 01 · 2027</p>
+    <p class="rights" data-i18n="rights">&copy; 2026 <a href="https://www.instagram.com/digitiva.co" target="_blank" rel="noopener">Digitiva</a> &middot; All rights reserved</p>
   </footer>
 </main>
 
@@ -514,21 +516,35 @@
 
   /* ── Music: the song in media/, started by the tap on the seal and looped ── */
   const music = {
-    el: Object.assign(document.getElementById('song'), { volume: 0 }),
-    on: true, started: false, level: .8, ramp: null,
-    fadeTo(target) {
-      clearInterval(this.ramp);
-      this.ramp = setInterval(() => {
-        const v = this.el.volume, next = Math.abs(target - v) < .05 ? target : v + Math.sign(target - v) * .05;
-        this.el.volume = Math.min(1, Math.max(0, next));
-        if (next === target) { clearInterval(this.ramp); if (!target) this.el.pause(); }
-      }, 60);
+    el: document.getElementById('song'),
+    on: true, started: false, level: .8, ramp: null, fades: null,
+    // iPhones and iPads ignore volume changes, so the song can only fade where the browser really allows it
+    canFade() {
+      if (this.fades === null) {
+        try { const probe = new Audio(); probe.volume = .5; this.fades = Math.abs(probe.volume - .5) < .01; } catch { this.fades = false; }
+      }
+      return this.fades;
     },
-    play() { const p = this.el.play(); if (p && p.catch) p.catch(() => {}); this.fadeTo(this.level); },
+    fade(to, ms) {   // always finishes: it counts steps instead of waiting for the volume to arrive
+      clearInterval(this.ramp);
+      if (!this.canFade()) return;
+      const from = this.el.volume, steps = Math.max(1, Math.round(ms / 40)); let i = 0;
+      this.ramp = setInterval(() => {
+        i++; this.el.volume = Math.min(1, Math.max(0, from + (to - from) * i / steps));
+        if (i >= steps) clearInterval(this.ramp);
+      }, 40);
+    },
+    play() {
+      this.el.muted = false;
+      if (this.canFade() && this.el.paused) this.el.volume = 0;
+      const p = this.el.play(); if (p && p.catch) p.catch(() => {});
+      this.fade(this.level, 500);
+    },
+    stop() { clearInterval(this.ramp); this.el.muted = true; this.el.pause(); },   // silence at once, on every phone
     start() { if (this.started) return; this.started = true; if (this.on) this.play(); },
     toggle() {
       this.on = !this.on;
-      if (!this.started) this.start(); else if (this.on) this.play(); else this.fadeTo(0);
+      if (!this.started) this.start(); else if (this.on) this.play(); else this.stop();
       return this.on;
     }
   };
@@ -763,7 +779,7 @@
     const yes = fd.get('attending') !== 'No';
     const d = {
       name: String(fd.get('name') || '').trim(), attending: yes ? 'Yes' : 'No',
-      guests: yes ? String(fd.get('guests') || '1') : '0', dietary: yes ? String(fd.get('dietary') || '') : '',
+      guests: yes ? String(fd.get('guests') || '1') : '0',
       email: String(fd.get('email') || '').trim(), message: String(fd.get('message') || '')
     };
     statusEl.textContent = '';
@@ -804,12 +820,13 @@
     confirm: 'تأكيد<br>الحضور',
     fName: 'الاسم الكامل', fEmail: 'البريد الإلكتروني', fAttend: 'هل ستحضر؟',
     yes: 'أقبل بكل سرور', no: 'أعتذر عن الحضور',
-    fGuests: 'عدد الضيوف', fDiet: 'القيود الغذائية', fMsg: 'رسالة (اختياري)',
+    fGuests: 'عدد الضيوف', fMsg: 'رسالة (اختياري)',
+    rights: '&copy; 2026 <a href="https://www.instagram.com/digitiva.co" target="_blank" rel="noopener">Digitiva</a> &middot; جميع الحقوق محفوظة',
     send: 'إرسال الرد', sending: 'جارٍ الإرسال…', thanks: 'شكرًا لكم',
     thanksYes: 'وصلنا ردّك. في انتظارك لنحتفل معًا.', thanksNo: 'سنفتقدك. شكرًا لإخبارنا.',
     needName: 'من فضلك اكتب اسمك.', badEmail: 'البريد الإلكتروني غير صحيح.',
     sendErr: 'تعذّر إرسال ردّك. تحقّق من الاتصال وحاول مرة أخرى.',
-    phName: 'اسمك', phDiet: 'مثال: نباتي، حساسية', phMsg: 'اكتب رسالة أو ملاحظة'
+    phName: 'اسمك', phMsg: 'اكتب رسالة أو ملاحظة'
   };
   const EN = {};
   $$('[data-i18n]').forEach(el => EN[el.dataset.i18n] = el.innerHTML);

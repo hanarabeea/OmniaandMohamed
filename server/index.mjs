@@ -66,7 +66,6 @@ const handleRsvp = async (req, res) => {
   const guests = attending === "Yes" ? Math.min(Math.max(parseInt(data.guests, 10) || 1, 1), 10) : 0;
   const side = ["Bride", "Groom", "Both"].includes(data.side) ? data.side : "";
   const guestNames = clean(data.guestNames, 300);
-  const dietary = clean(data.dietary, 200);
   const phone = clean(data.phone, 40);
   const email = clean(data.email, 120);
   const message = clean(data.message, 1000);
@@ -75,7 +74,7 @@ const handleRsvp = async (req, res) => {
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return sendJson(res, 400, { error: "Invalid email" });
 
   const { subject, text, html } = buildRsvpEmail({
-    name, attending, guests, side, guestNames, dietary, phone, email, message, siteUrl: NEXT_PUBLIC_SITE_URL,
+    name, attending, guests, side, guestNames, phone, email, message, siteUrl: NEXT_PUBLIC_SITE_URL,
   });
 
   try {
